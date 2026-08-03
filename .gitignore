@@ -26,6 +26,7 @@ public/*.epub
 public/cover.jpg
 public/og.png
 public/pages/*.jpg
+site-version.tar.gz
 
 # debug
 npm-debug.log*
