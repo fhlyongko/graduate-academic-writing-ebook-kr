@@ -1,0 +1,14 @@
+@media (max-width: 900px) {
+  .scrim {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, visibility .2s;
+  }
+
+  .sidebar.open + .scrim {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
