@@ -25,8 +25,8 @@ function currentChapter() {
 }
 
 function openPage(next) {
-  page = Math.max(1, Math.min(book.pageCount, Number(next) || 1));
-  localStorage.setItem('academic-ebook-page', String(page));
+  page = Math.max(1, Math.min(book.pageCount, Math.trunc(Number(next)) || 1));
+  try { localStorage.setItem('academic-ebook-page', String(page)); } catch {}
   history.replaceState(null, '', `#page-${page}`);
   sidebar.classList.remove('open');
   render();
@@ -67,7 +67,9 @@ document.querySelector('.scrim').addEventListener('click', () => sidebar.classLi
 document.querySelector('.wordmark').addEventListener('click', () => openPage(1));
 document.querySelector('[data-action="prev"]').addEventListener('click', () => openPage(page - 1));
 document.querySelector('[data-action="next"]').addEventListener('click', () => openPage(page + 1));
-pageInput.addEventListener('input', event => openPage(event.target.value));
+pageInput.addEventListener('change', event => openPage(event.target.value));
+pageInput.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); openPage(event.target.value); } });
+window.addEventListener('hashchange', () => { const match = location.hash.match(/^#page-(\d+)$/); if (book && match) openPage(match[1]); });
 search.addEventListener('input', event => renderNav(event.target.value));
 document.querySelector('[data-action="zoom-out"]').addEventListener('click', () => { zoom = Math.max(.75, zoom - .1); reader.style.setProperty('--zoom', zoom); document.querySelector('#zoom-label').textContent = `${Math.round(zoom * 100)}%`; });
 document.querySelector('[data-action="zoom-in"]').addEventListener('click', () => { zoom = Math.min(1.35, zoom + .1); reader.style.setProperty('--zoom', zoom); document.querySelector('#zoom-label').textContent = `${Math.round(zoom * 100)}%`; });
@@ -79,7 +81,8 @@ fetch('book-data.json').then(response => {
 }).then(data => {
   book = data;
   const hashPage = Number(location.hash.replace('#page-', ''));
-  const savedPage = Number(localStorage.getItem('academic-ebook-page'));
+  let savedPage = 0;
+  try { savedPage = Number(localStorage.getItem('academic-ebook-page')); } catch {}
   openPage(hashPage >= 1 ? hashPage : savedPage >= 1 ? savedPage : 1);
 }).catch(error => {
   chapterLabel.textContent = '전자책 데이터를 불러오지 못했습니다.';
